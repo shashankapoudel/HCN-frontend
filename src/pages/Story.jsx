@@ -287,14 +287,14 @@ const Story = () => {
 
       {/* ================= WHY HCN ================= */}
       <section className="bg-[#F5F9FD]">
-        <div className="max-w-[1450px] mx-auto px-6 md:px-12 lg:px-20 py-14 lg:py-20">
+        <div className=" mx-auto px-4 md:px-12 lg:px-14 lg:py-20">
           <WhyHCN />
         </div>
       </section>
 
       {/* ================= FACTORIES ================= */}
       <section className="bg-white">
-        <div className="max-w-[1450px] mx-auto px-6 md:px-12 lg:px-20 py-14 lg:py-20">
+        <div className="max-w-[1450px] mx-auto px-6 md:px-12 lg:px-14 py-14 lg:py-20">
           <OurFactories />
         </div>
       </section>

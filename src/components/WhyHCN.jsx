@@ -258,7 +258,7 @@ const WhyHCN = () => {
         <div className="w-full lg:w-2/3">
           <div className="bg-white rounded-2xl shadow-xl shadow-[#0B4D81]/10 border border-[#0B4D81]/10 overflow-hidden flex flex-col md:flex-row">
             {/* Image */}
-            <div className="relative w-full md:w-2/5 h-[240px] md:h-auto md:min-h-[420px]">
+            <div className="relative w-full md:w-3/5 h-[240px] md:h-auto md:min-h-[420px]">
               <img
                 key={current.image + currentIndex}
                 src={current.image}
@@ -266,6 +266,7 @@ const WhyHCN = () => {
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover"
               />
+
               <div className="absolute inset-0 bg-gradient-to-t from-[#031F3D]/50 via-transparent to-transparent" />
               <span className="absolute top-4 left-4 bg-white/90 text-[#bb2821] text-xs font-semibold tracking-[2px] px-3 py-1 rounded-full">
                 {pad(currentIndex + 1)} / {pad(Services.length)}
