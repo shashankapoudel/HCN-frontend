@@ -250,7 +250,7 @@ const OurFactories = () => {
       setCurrentImageIndex((prev) =>
         prev === Factories[currentIndex].images.length - 1 ? 0 : prev + 1,
       );
-    }, 4000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [currentIndex]);
 

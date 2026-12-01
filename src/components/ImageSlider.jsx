@@ -132,7 +132,17 @@ const ImageSlider = () => {
       </div>
 
       {/* Scroll cue */}
-      <div className="absolute z-20 bottom-5 left-1/2 -translate-x-1/2 hs-bounce text-white/80">
+      {/* Scroll cue */}
+      <div
+        onClick={() =>
+          window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: "smooth",
+          })
+        }
+        className="absolute z-20 bottom-5 left-1/2 -translate-x-1/2 hs-bounce text-white/80 cursor-pointer hover:text-white transition-colors"
+        title="Scroll to bottom"
+      >
         <svg
           className="w-6 h-6"
           fill="none"

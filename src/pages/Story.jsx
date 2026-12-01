@@ -120,6 +120,7 @@ import WhyHCN from "../components/WhyHCN";
 import { GrFormPrevious, GrFormNext } from "react-icons/gr";
 import OurFactories from "../components/OurFactories";
 import StoryModal from "../components/StoryModal";
+import { useNavigate } from "react-router-dom";
 
 const Images = [
   "/Images/OurStory3.jpg",
@@ -143,6 +144,8 @@ const Story = () => {
   const handleNext = () => {
     setCurrentIndex((prev) => (prev === Images.length - 1 ? 0 : prev + 1));
   };
+
+  const navigate = useNavigate();
 
   const handlePrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? Images.length - 1 : prev - 1));
@@ -241,7 +244,7 @@ const Story = () => {
             </div>
 
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => navigate("/full-story")}
               className="group mt-8 inline-flex items-center gap-2 px-7 py-3 bg-[#bb2821] text-white rounded-full font-semibold shadow-md shadow-[#bb2821]/20 hover:bg-[#a0201a] transition"
             >
               Read Full Story

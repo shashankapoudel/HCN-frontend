@@ -40,6 +40,7 @@ import Wholesale from "./pages/Wholesale";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import SubSubCategory from "./pages/SubSubCategory";
 import SingleBlog from "./pages/SingleBlog";
+import FullStory from "./pages/FullStory";
 
 function App() {
   const location = useLocation();
@@ -65,6 +66,7 @@ function App() {
           <Route path="/about/story" element={<Story />} />
           <Route path="/about/team" element={<OurTeam />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/full-story" element={<FullStory />} />
           <Route path="/wholesale" element={<Wholesale />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faqs" element={<FAQs />} />
