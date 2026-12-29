@@ -8,6 +8,7 @@ import Price from "../components/Price";
 const SubcategoryPage = () => {
   const { category, subcategory } = useParams();
   const { products } = useContext(ProductContext);
+  console.log(products);
 
   const [maxPrice, setMaxPrice] = useState(10000);
 
@@ -534,7 +535,7 @@ const SubcategoryPage = () => {
                       />
                     </div>
                     <div className="flex justify-between items-center">
-                      <Price amount={product.price} />
+                      <Price amount={product.salesPrice} />
                       <AddToCart product={product} />
                     </div>
                   </div>

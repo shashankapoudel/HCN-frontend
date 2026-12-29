@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaMusic } from "react-icons/fa";
 
 import BASE_URL from "../config/api";
 import AddAccessories from "../components/AddAccessories";
 import AddToCart from "../components/AddToCart";
 
-import { useRef } from "react";
 import Price from "../components/Price";
 import ProductSEO from "../components/ProductSEO";
 
 const SingleProductPage = () => {
   const thumbsRef = useRef(null);
+
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -28,23 +28,27 @@ const SingleProductPage = () => {
   const [hasLogoEngraved, setHasLogoEngraved] = useState(false);
 
   const category1 = ["Matte Black", "Tiger", "Silver", "Gold"];
-  const category2 = ["Note 1", "Note 2"];
-  const category3 = ["Accessories1", "Accessories 2"];
 
   const smallDescription = [
     {
       groupId: "c4123",
       description:
-        "This travel mini master singing bowl set is designed for powerful healing and deep sound therapy . It produces perfect resonance that supports meditation, relaxation and energy balancing. Each bowl is carefully crafted under detailed supervision to ensure precise tuning and quality. Its pure vibrations help calm the mind and enhance inner peace during healing sessions.",
+        "This travel mini master singing bowl set is designed for powerful healing and deep sound therapy. It produces perfect resonance that supports meditation, relaxation and energy balancing. Each bowl is carefully crafted under detailed supervision to ensure precise tuning and quality. Its pure vibrations help calm the mind and enhance inner peace during healing sessions.",
     },
   ];
 
   const scrollLeft = () => {
-    thumbsRef.current.scrollBy({ left: -100, behavior: "smooth" });
+    thumbsRef.current?.scrollBy({
+      left: -100,
+      behavior: "smooth",
+    });
   };
 
   const scrollRight = () => {
-    thumbsRef.current.scrollBy({ left: 100, behavior: "smooth" });
+    thumbsRef.current?.scrollBy({
+      left: 100,
+      behavior: "smooth",
+    });
   };
 
   const handleShowDescription = () => {
@@ -55,22 +59,35 @@ const SingleProductPage = () => {
     setShowOverview((prev) => !prev);
   };
 
+  // Fetch product
   useEffect(() => {
     const fetchProduct = async () => {
       try {
+        setLoading(true);
+
         const res = await fetch(`${BASE_URL}/product/${id}`);
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch product");
+        }
+
         const data = await res.json();
+
         setProduct(data.data);
-        setDisplayImages(data.data.images);
+        setDisplayImages(data.data.images || []);
+        setmainIndex(0);
       } catch (error) {
         console.error("Failed to fetch product", error);
+        setProduct(null);
       } finally {
         setLoading(false);
       }
     };
+
     fetchProduct();
   }, [id]);
 
+  // Fetch related products
   useEffect(() => {
     const fetchProductByGroupId = async () => {
       if (product?.groupId) {
@@ -79,20 +96,21 @@ const SingleProductPage = () => {
             `${BASE_URL}/product/group/${product.groupId}`,
           );
 
+          if (!res.ok) {
+            throw new Error("Failed to fetch related products");
+          }
+
           const data = await res.json();
-          console.log(data);
-          setRelatedProducts(data.data);
+          setRelatedProducts(data.data || []);
         } catch (error) {
-          console.log("Failed to fetch Related Products");
+          console.log("Failed to fetch Related Products", error);
         }
       }
     };
+
     fetchProductByGroupId();
-  }, [product]);
+  }, [product?.groupId]);
 
-  console.log(product);
-
-  console.log(relatedProducts);
   if (loading) {
     return <div className="p-8">Loading...</div>;
   }
@@ -100,10 +118,12 @@ const SingleProductPage = () => {
   if (!product) {
     return <div className="p-8">Product not found.</div>;
   }
+
   const filteredDescription = smallDescription.find(
     (s) => s.groupId === product.groupId,
   );
 
+  // Image selection
   const handleImageClick = (index) => {
     setmainIndex(index);
   };
@@ -113,6 +133,7 @@ const SingleProductPage = () => {
     setSelectedImage("");
   };
 
+  // Navigation
   const handleBack = () => {
     navigate(`/${product.category}/${product.subcategory}`);
   };
@@ -128,37 +149,37 @@ const SingleProductPage = () => {
   };
 
   const handleBackToHome = () => {
-    navigate("");
+    navigate("/");
   };
 
+  // Color selection
   const handleColorClick = (color) => {
-    console.log(color);
     const matched = relatedProducts.find((p) => p.color === color);
-    console.log(matched);
+
     if (matched) {
-      setDisplayImages(matched.images);
+      setDisplayImages(matched.images || []);
+      setmainIndex(0);
       setProduct(matched);
     }
   };
 
-  const accessoryPrice = hasAccessory ? 30 : 0;
-  const finalPrice = Number(product.price) + accessoryPrice;
+  const accessoryPrice = hasAccessory ? 50 : 0;
+  const engravingPrice = hasLogoEngraved ? 70 : 0;
 
-  console.log(product.category);
-  console.log(product.subcategory);
-  console.log(product.subcategorycategory);
+  const finalPrice = Number(product.price) + accessoryPrice + engravingPrice;
 
+  // WhatsApp purchase
   const handleWhatsAppBuy = () => {
     const phoneNumber = "9779849779322";
 
     let message = `Hello, I want to buy ${product.name}`;
 
     if (hasAccessory) {
-      message += `. Accessory needed too`;
+      message += ". Accessory needed too";
     }
 
     if (hasLogoEngraved) {
-      message += `. I need logo engraving too`;
+      message += ". I need logo engraving too";
     }
 
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
@@ -166,39 +187,45 @@ const SingleProductPage = () => {
     window.open(url, "_blank");
   };
 
+  // Cloudinary image optimization
   const optimizeImage = (url, width = 400) => {
     if (!url) return "";
 
     return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
   };
 
+  // Audio URL from backend
+  const audioUrl = product.audio || "";
+
   return (
-    <div className="min-h-screen  flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <ProductSEO product={product} />
-      <div className="flex gap-1 font-poppins text-sm font-extralight px-2 lg:px-6 py-2 lg:py-4 ">
+
+      {/* Breadcrumbs */}
+      <div className="flex gap-1 font-poppins text-sm font-extralight px-2 lg:px-6 py-2 lg:py-4">
         <button
-          className="text-[#f0b3b0] hover:text-[#8a0c06] text-left"
+          className="text-[#f0b3b0] hover:text-[#8a0c06]"
           onClick={handleBackToHome}
         >
           Home /
         </button>
 
         <button
-          className=" text-[#f0b3b0] hover:text-[#8a0c06] text-left"
+          className="text-[#f0b3b0] hover:text-[#8a0c06]"
           onClick={handleBackToCategory}
         >
           {product.category} /
         </button>
 
         <button
-          className="text-[#f0b3b0] hover:text-[#8a0c06] text-left"
+          className="text-[#f0b3b0] hover:text-[#8a0c06]"
           onClick={handleBack}
         >
           {product.subcategory} /
         </button>
 
         <button
-          className="text-[#f0b3b0] hover:text-[#8a0c06] text-left"
+          className="text-[#f0b3b0] hover:text-[#8a0c06]"
           onClick={handleBackToSubcategorycategory}
         >
           {product.subcategorycategory}
@@ -207,14 +234,17 @@ const SingleProductPage = () => {
 
       <div className="px-6">
         <div className="flex flex-col lg:flex-row gap-8 justify-evenly mt-4 items-start">
-          <div className="w-full lg:w-1/2 flex flex-col gap-3">
+          {/* LEFT SIDE: IMAGES AND AUDIO */}
+          <div className="w-full lg:w-1/2 flex flex-col gap-4">
+            {/* Main Image */}
             <img
               src={displayImages[mainIndex]}
               alt={product.name}
               loading="lazy"
-              className="w-full h-auto object-cover rounded  cursor-pointer"
+              className="w-full h-auto object-cover rounded cursor-pointer"
             />
 
+            {/* Image Thumbnails */}
             <div className="flex items-center">
               <button onClick={scrollLeft} className="p-2">
                 ◀
@@ -230,24 +260,28 @@ const SingleProductPage = () => {
                     src={optimizeImage(img, 400)}
                     loading="lazy"
                     onClick={() => handleImageClick(index)}
-                    className={`w-20 h-20 object-cover rounded cursor-pointer border flex-shrink-0
-            ${mainIndex === index ? "border-[#bb2821]" : "border-transparent"}
-          `}
+                    alt={`${product.name} ${index + 1}`}
+                    className={`w-20 h-20 object-cover rounded cursor-pointer border flex-shrink-0 ${
+                      mainIndex === index
+                        ? "border-[#bb2821]"
+                        : "border-transparent"
+                    }`}
                   />
                 ))}
               </div>
 
               <button
                 onClick={scrollRight}
-                className=" bg-white shadow p-2 rounded-full"
+                className="bg-white shadow p-2 rounded-full"
               >
                 ▶
               </button>
             </div>
           </div>
 
+          {/* RIGHT SIDE: PRODUCT DETAILS */}
           <div className="w-full lg:w-1/2 flex flex-col p-2 lg:p-3">
-            <h1 className="text-xl lg:text-2xl  font-bold capitalize text-[#bb2821] text-center lg:text-start">
+            <h1 className="text-xl lg:text-2xl font-bold capitalize text-[#bb2821] text-center lg:text-start">
               {product.name}
             </h1>
 
@@ -257,20 +291,38 @@ const SingleProductPage = () => {
               </button>
             </div>
 
-            <p className="text-sm p-2  text-[#606060] tracking-wide leading-relaxed text-justify max-w-4xl">
+            {/* AUDIO PLAYER */}
+            {audioUrl && (
+              <div className="mt-4 mb-4 rounded-xl border border-[#bb2821]/20 bg-[#D6EAF8] p-5 shadow-sm">
+                <audio
+                  key={audioUrl}
+                  controls
+                  preload="none"
+                  className="w-full"
+                >
+                  <source src={audioUrl} type="audio/mpeg" />
+                  Your browser does not support the audio element.
+                </audio>
+                6
+                <p className="text-xs text-[#bb2821] mt-2">
+                  Put on your headphones for the best experience.
+                </p>
+              </div>
+            )}
+            <p className="text-sm p-2 text-[#606060] tracking-wide leading-relaxed text-justify max-w-4xl">
               {filteredDescription?.description}
             </p>
 
-            <div className="flex flex-col gap-2  shadow-md">
+            {/* Product Overview */}
+            <div className="flex flex-col gap-2 shadow-md">
               <div className="w-full rounded-md">
                 <div
                   onClick={handleShowDescription}
                   className="flex items-center justify-between border p-4 cursor-pointer"
                 >
                   <h1 className="text-[#0B4D81] font-bold">Product Overview</h1>
-                  <button className="">
-                    {!showDescription ? <FaChevronDown /> : <FaChevronUp />}
-                  </button>
+
+                  {!showDescription ? <FaChevronDown /> : <FaChevronUp />}
                 </div>
 
                 {showDescription && (
@@ -278,22 +330,22 @@ const SingleProductPage = () => {
                     <p
                       className="text-[#606060] tracking-wide leading-relaxed text-justify max-w-4xl text-sm whitespace-pre-line"
                       dangerouslySetInnerHTML={{
-                        __html: product.description,
+                        __html: product.description || "",
                       }}
                     />
                   </div>
                 )}
               </div>
 
+              {/* Product Guide */}
               <div className="w-full rounded-md">
                 <div
                   onClick={handleShowOverview}
                   className="flex items-center justify-between border p-4 cursor-pointer"
                 >
                   <h1 className="text-[#0B4D81] font-bold">Product Guide</h1>
-                  <button className="">
-                    {!showOverview ? <FaChevronDown /> : <FaChevronUp />}
-                  </button>
+
+                  {!showOverview ? <FaChevronDown /> : <FaChevronUp />}
                 </div>
 
                 {showOverview && (
@@ -301,10 +353,11 @@ const SingleProductPage = () => {
                     <p
                       className="text-[#606060] tracking-wide leading-relaxed text-justify max-w-4xl text-sm whitespace-pre-line"
                       dangerouslySetInnerHTML={{
-                        __html: product.overview,
+                        __html: product.overview || "",
                       }}
                     />
-                    <Link to="https://www.himalayascraftnepal.com/blogs/68258d0c88f223446c359d0d">
+
+                    <Link to="/blogs/68258d0c88f223446c359d0d">
                       How to clean your singing bowl
                     </Link>
                   </div>
@@ -313,32 +366,37 @@ const SingleProductPage = () => {
             </div>
 
             <hr className="my-4" />
+
+            {/* Cart and Buy Now */}
             <div className="mt-4 gap-4 flex">
               <AddToCart
                 product={product}
                 hasAccessory={hasAccessory}
                 finalPrice={finalPrice}
               />
+
               <button
                 onClick={() =>
                   navigate("/cart", {
                     state: {
                       name: product.name,
-                      price: product.price,
+                      price: finalPrice,
                     },
                   })
                 }
-                className="bg-gradient-to-r from-[#bb2821] to-[#0B4D81] text-[#FFFFFF] text-sm p-2 px-4"
+                className="bg-gradient-to-r from-[#bb2821] to-[#0B4D81] text-white text-sm p-2 px-4"
               >
                 Buy Now
               </button>
             </div>
 
+            {/* Color Selection */}
             <div className="mt-4 p-2">
               <h1 className="font-semibold text-[#bb2821]">Select Color:</h1>
-              <div className="grid grid-cols-2 lg:grid-cols-4  gap-4 py-3">
-                {category1.map((cat, index) => (
-                  <div className="">
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-3">
+                {category1.map((cat) => (
+                  <div key={cat}>
                     <button
                       onClick={() => handleColorClick(cat)}
                       className="border border-[#bb2821] text-[#0B4D81] w-full p-1 hover:bg-[#0B4D81] hover:text-white"
@@ -350,13 +408,15 @@ const SingleProductPage = () => {
               </div>
             </div>
 
+            {/* Add-ons */}
             <div className="mt-4 p-2">
               <h1 className="font-semibold text-[#bb2821]">Add-ons</h1>
+
               <div className="flex gap-4">
                 <div className="flex flex-col">
                   <button
                     onClick={() => setHasLogoEngraved((prev) => !prev)}
-                    className={`border border-[#bb2821] text-[#bb2821] px-2 py-1 hover:bg-[#0B4D81] hover:text-white ${
+                    className={`border border-[#bb2821] px-2 py-1 hover:bg-[#0B4D81] hover:text-white ${
                       hasLogoEngraved
                         ? "bg-[#0B4D81] text-white"
                         : "text-[#0B4D81]"
@@ -364,7 +424,8 @@ const SingleProductPage = () => {
                   >
                     {hasLogoEngraved ? "Logo engraved needed" : "Logo engrave"}
                   </button>
-                  <button className="bg-[#bb2821] text-[#ffffff] w-full lg:w-1/2">
+
+                  <button className="bg-[#bb2821] text-white w-full lg:w-1/2">
                     (+$70)
                   </button>
                 </div>
@@ -372,7 +433,7 @@ const SingleProductPage = () => {
                 <div className="flex flex-col">
                   <button
                     onClick={() => setHasAccessory((prev) => !prev)}
-                    className={`border border-[#bb2821] text-[#bb2821] px-2 py-1 hover:bg-[#0B4D81] hover:text-white ${
+                    className={`border border-[#bb2821] px-2 py-1 hover:bg-[#0B4D81] hover:text-white ${
                       hasAccessory
                         ? "bg-[#0B4D81] text-white"
                         : "text-[#0B4D81]"
@@ -380,7 +441,8 @@ const SingleProductPage = () => {
                   >
                     {hasAccessory ? "Accessory Added ✓" : "Add Accessories"}
                   </button>
-                  <button className="bg-[#bb2821] text-[#ffffff] w-full lg:w-1/2">
+
+                  <button className="bg-[#bb2821] text-white w-full lg:w-1/2">
                     (+$50)
                   </button>
                 </div>
@@ -389,11 +451,8 @@ const SingleProductPage = () => {
           </div>
         </div>
       </div>
-      {/* 
-      <div className="mt-4">
-        <AddAccessories />
-      </div> */}
 
+      {/* Image Modal */}
       {isModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75"
@@ -406,6 +465,7 @@ const SingleProductPage = () => {
               className="w-full max-h-[80vh] object-cover rounded-lg"
               loading="lazy"
             />
+
             <button
               className="absolute top-4 right-4 text-white bg-black bg-opacity-50 p-2 rounded-full"
               onClick={closeModal}

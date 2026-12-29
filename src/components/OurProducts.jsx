@@ -113,10 +113,8 @@ const OurProducts = () => {
     [products],
   );
 
-  const truncateText = (text, wordLimit) => {
-    if (!text) return "";
-
-    const words = text.split(" ");
+  const truncateText = (text = "", wordLimit = 16) => {
+    const words = text.split(/\s+/).filter(Boolean);
 
     if (words.length <= wordLimit) return text;
 
@@ -175,13 +173,16 @@ const OurProducts = () => {
                   {product.name}
                 </h1>
 
-                <p className="text-[#606060] font-edensor text-xl md:text-base">
-                  {truncateText(product.description, 20)}
-                </p>
+                <p
+                  className="text-[#606060] text-base font-edensor leading-6 line-clamp-3"
+                  dangerouslySetInnerHTML={{
+                    __html: truncateText(product.description, 16),
+                  }}
+                />
               </div>
 
               <div className="flex justify-between items-center">
-                <Price amount={product.price} />
+                <Price amount={product.salesPrice} />
 
                 <AddToCart product={product} />
               </div>
